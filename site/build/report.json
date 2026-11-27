@@ -1,0 +1,17 @@
+{
+  "engineVersion": "1.3.0",
+  "htmlBytes": 731237,
+  "limitBytes": 2500000,
+  "snapshotBytes": 541105,
+  "imageDataBytes": 36812,
+  "webSourceBytes": {
+    "telegram-taste.css": 50976,
+    "project-logo.webp": 2300,
+    "app.js": 62793,
+    "project-flag.webp": 2974,
+    "market-cap.js": 3225,
+    "snapshot-loader.js": 3455,
+    "page.html": 9729,
+    "style.css": 26703
+  }
+}
