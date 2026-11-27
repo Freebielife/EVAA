@@ -9,7 +9,7 @@ EVAA presents itself as a lending and liquidity protocol integrated with TON and
 Источники (проверены 2026-11-27):
 
 - <https://evaa.finance/>
-- <https://raw.githubusercontent.com/evaafi/token-meta/refs/heads/main/jetton_content.json>
+- <https://tonapi.io/v2/jettons/0%3A4a31f8d7fdafddb0e2e6fa3bb1c95672b453fbfca2a7cc6bfa274d6419cef681>
 
 Generated from https://github.com/Freebielife/TON-Observatory-Template.
 
