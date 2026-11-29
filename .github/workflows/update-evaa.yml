@@ -45,6 +45,19 @@ jobs:
         continue-on-error: true
         working-directory: site
         run: python3 -m scripts.refresh_observatory
+      - name: Publish verified data independently
+        working-directory: site
+        run: |
+          python3 verify.py --snapshot-only
+          cp data/snapshot.json ../data/snapshot.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/snapshot.json ../data/snapshot.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh EVAA data independently of HTML"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
       - name: Build and verify standalone HTML
         working-directory: site
         run: |
