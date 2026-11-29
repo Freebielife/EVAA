@@ -5,6 +5,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+from scripts.snapshot_codec import decode
 from assets import MASTER
 from trades import POOLS
 
@@ -43,6 +44,6 @@ if "--snapshot-only" in sys.argv:
     sys.exit(0)
 page = (root / "index.html").read_text()
 payload = re.search(r'<script id="snapshot" type="application/json">(.*?)</script>', page, re.S)
-assert payload and json.loads(payload[1]) == snapshot
+assert payload and decode(payload[1]) == snapshot
 assert not any(token in page for token in ("/*APP*/", "/*STYLE*/", "/*LOADER*/", "/*MARKET_CAP*/", "__PROJECT_ART__"))
 print("Snapshot and standalone page validated.")
