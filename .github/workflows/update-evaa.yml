@@ -65,7 +65,7 @@ jobs:
           python3 verify.py
       - name: Commit fresh snapshot and HTML to main
         working-directory: site
-        run: python3 scripts/publish_snapshot.py
+        run: python3 -m scripts.publish_snapshot
       - name: Report partial collection
         if: steps.collect.outcome == 'failure'
         run: exit 1
