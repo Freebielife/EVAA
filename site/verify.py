@@ -1,6 +1,7 @@
 """Reject structurally invalid snapshots and look for a truncated packaged page."""
 import json
 import re
+import sys
 from decimal import Decimal
 from pathlib import Path
 
@@ -37,6 +38,9 @@ if "rates" in snapshot:
     assert len(rates) > 1
     assert all(a[0] < b[0] for a, b in zip(rates, rates[1:]))
     assert all(0 < price < 1000 for _, price in rates)
+if "--snapshot-only" in sys.argv:
+    print("Snapshot validated independently of HTML.")
+    sys.exit(0)
 page = (root / "index.html").read_text()
 payload = re.search(r'<script id="snapshot" type="application/json">(.*?)</script>', page, re.S)
 assert payload and json.loads(payload[1]) == snapshot
