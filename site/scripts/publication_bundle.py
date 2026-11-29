@@ -3,10 +3,7 @@ import json
 import os
 import re
 from pathlib import Path
-try:
-    from .snapshot_codec import decode
-except ImportError:
-    from snapshot_codec import decode
+from scripts.snapshot_codec import decode
 
 
 def export_bundle(project_root):
