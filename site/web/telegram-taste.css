@@ -757,4 +757,44 @@ html[lang="ru"] .customBadgeDescription [lang="en"] {display:none!important}
 #holdersMore[hidden]{display:none!important}
 #syncDetail{overflow-wrap:anywhere}
 
-:root{--project-flag:url("data:image/webp;base64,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")}
+:root{--project-flag:url("__PROJECT_FLAG__")}
+
+.dexTag:empty,.poolGrid:empty,.poolSources:empty{display:none!important}
+
+/*EVAA_GRAPHICS*/
+#discoveredPools {display:grid; gap:.55rem}
+.venue {border:1px solid #38536a; border-radius:.8rem; overflow:hidden; min-width:0}
+.venue summary {display:flex; align-items:center; gap:.55rem; min-height:48px; padding:.55rem .85rem; cursor:pointer; list-style:none; font-weight:650}
+.venue summary::-webkit-details-marker {display:none}
+.venue summary .venueCount {margin-inline-start:auto; white-space:nowrap; font-variant-numeric:tabular-nums; color:#a8d6f0}
+.venue summary::after,.oldIcon,.withOldIcon::before {content:"";display:inline-block;width:1.24em;height:1.24em;flex:0 0 1.24em;vertical-align:middle;background:var(--icon) center/contain no-repeat}
+.venue summary::after {--icon:var(--old-013)}
+.venue[open] summary::after {--icon:var(--old-012)}
+.venue .poolGrid {padding:.65rem; margin:0; min-width:0}
+.venue .poolCard {min-width:0;overflow-wrap:anywhere}
+.venue .poolActions,.contractActions {display:flex;gap:.45rem;flex-wrap:wrap}
+.venue .poolCard small {display:block;margin:.4rem 0;color:#b7c9d6}
+.contractActions .kitoTradeTile {display:block;width:100%;height:100%}
+.contractActions a,.contractActions button {min-height:40px;display:inline-flex;align-items:center;gap:.35em}
+.hasMotionFlag.brandGlyph {background:transparent!important;border:0!important;border-radius:0!important}
+.hasMotionFlag .flagFace {display:block;width:100%;height:100%;background:var(--flag) center/contain no-repeat}
+.old045{--icon:var(--old-045)}
+.withOldIcon::before {margin-inline-end:.3em}
+[data-t="price"],[data-t="navMarket"]{--icon:var(--old-189)}
+[data-t="summary"],[data-t="wallets"]{--icon:var(--old-183)}
+[data-t="activity"]{--icon:var(--old-008)}
+[data-t="navLiquidity"],#pools-title{--icon:var(--old-142)}
+[data-t="links"]{--icon:var(--old-029)}
+#badgeFilterToggle{--icon:var(--old-006)}
+#copy{--icon:var(--old-039)}
+#refreshData{--icon:var(--old-017)}
+#syncStatus{--icon:var(--old-025)}
+[data-t="navSupply"],[data-t="supplyTitle"]{--icon:var(--old-051)}
+#feed .operationRow.trade-burn::before,#rank .diamondHands::before,#rank .paperHands::before,#rank .bestSellers::before{content:none}
+.supplyGrid > [hidden],.supplyPanel[hidden]{display:none!important}
+.syncBar {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.45rem;padding:.45rem .65rem}
+.syncBar p{margin:0;font-size:.84rem;line-height:1.35}
+#refreshData{min-height:40px;padding:.4rem .55rem}
+.peopleIcon{--icon:var(--old-093)}
+.tradeActions [data-t="projectChannel"]{--icon:var(--old-001)}
+.hero .tradeActions [data-t="projectChannel"]::before{width:27px;height:27px;flex-basis:27px;margin:0}
