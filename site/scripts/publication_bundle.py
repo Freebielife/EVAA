@@ -26,7 +26,15 @@ def export_bundle(project_root):
         expected, _ = fit_snapshot(full, budget, encode)
         if view != expected:
             raise ValueError("Publication page and snapshot differ; keep the previous bundle")
-    for relative, content in (("data/snapshot.json", snapshot), ("index.html", page)):
+    files = [("data/snapshot.json", snapshot), ("index.html", page)]
+    client = project_root / "data/client-snapshot.json"
+    if client.exists():
+        compact = client.read_bytes()
+        parsed = json.loads(compact)
+        if parsed.get("updated") != full.get("updated") or parsed.get("token") != full.get("token"):
+            raise ValueError("Client snapshot differs from publication")
+        files.append(("data/client-snapshot.json", compact))
+    for relative, content in files:
         target = repository_root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary = target.with_name(target.name + ".tmp")
