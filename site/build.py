@@ -7,6 +7,7 @@ from scripts.icon_pack import embedded_script
 from scripts.snapshot_codec import encode, decode
 from scripts.project_runtime import publish_html, read_project, DEFAULT_MAX_HTML_BYTES
 from scripts.offline_snapshot import fit_snapshot
+from scripts.client_snapshot import write_client_snapshot
 from scripts.publication_bundle import export_bundle
 
 ROOT = Path(__file__).resolve().parent
@@ -56,6 +57,7 @@ if any(x in result for x in ("/*APP*/", "/*STYLE*/", "/*LOADER*/", "/*MARKET_CAP
                              "__PROJECT_ART__", "__PROJECT_BG__", "__BADGE_")):
     raise ValueError("Unresolved template marker")
 publish_html(ROOT, result, snapshot)
+write_client_snapshot(ROOT, snapshot)
 
 # Keep the public GitHub paths used by the standalone snapshot loader current.
 export_bundle(ROOT)
