@@ -1172,15 +1172,16 @@ function resizeChart(){
 if(window.ResizeObserver)new ResizeObserver(resizeChart).observe($("plot"));
 else window.addEventListener("resize",resizeChart);
 function renderSyncStatus(){
- const ru=lang==="ru", loading=syncState.phase==="loading", failed=syncState.phase==="error";
- const fresh=(ru?"Данные обновлены ":"Data updated ")+stamp(snapshot.updated);
- const tradeAge=(ru?"Сделки проверены ":"Trades checked ")+stamp(snapshot.trades?.asOf);
- const partial=(snapshot.errors||[]).length?(ru?"Частичные данные: ":"Partial data: ")+snapshot.errors.join(", "):"";
- const result=loading?(ru?"Проверяем…":"Checking…"):failed?(ru?"Ошибка проверки":"Refresh failed"):"";
- $("syncStatus").textContent=[fresh,tradeAge,partial,result].filter(Boolean).join(" · ");
+ const ru=lang==="ru",loading=syncState.phase==="loading",failed=syncState.phase==="error";
+ const date=snapshot.updated>1?new Intl.DateTimeFormat(ru?"ru":"en",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(snapshot.updated*1000)):(ru?"Нет данных":"No data");
+ const partial=(snapshot.errors||[]).length>0;
+ const status=loading?(ru?"Проверяем…":"Checking…"):failed?(ru?"Сохранённый снимок":"Saved snapshot"):partial?(ru?"Частичные данные":"Partial data"):"";
+ $("syncStatus").textContent=[date,status].filter(Boolean).join(" · ");
+ $("syncStatus").title=(ru?"Последние данные: ":"Latest data: ")+stamp(snapshot.updated)+" · "+(ru?"Сделки: ":"Trades: ")+stamp(snapshot.trades?.asOf)+(partial?" · "+snapshot.errors.join(", "):"");
  $("refreshData").textContent=ru?"Обновить":"Refresh";
  $("refreshData").disabled=loading;
 }
+
 const refresh=createSnapshotLoader({
  getSnapshot:()=>snapshot,
  applySnapshot:next=>{
