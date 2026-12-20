@@ -32,7 +32,7 @@
     "UQD4uGNdB4a3f52mYOZf0x1nCmdd1DAvrLppL0a1cetTYCQx": "Binance",
     "EQDPfqI17W9lF-3OmAJu92GOn22BoTMdTmW6cY4s0V-ArRRY": "Bybit"
   },
-  "engine_version": "1.3.0",
+  "engine_version": "2.0.0",
   "discovery": {
     "checkedAt": 1795750595,
     "sources": [

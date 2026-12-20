@@ -862,8 +862,8 @@ function ranks(){
  const more=$("holdersMore");
  more.hidden=!isHolder||data.length<=10;
  more.setAttribute("aria-expanded",String(holdersExpanded));
- more.textContent=holdersExpanded?(lang==="ru"?"⌃ Свернуть до 10":"⌃ Show top 10"):(lang==="ru"?"⌄ Показать топ 20":"⌄ Show top 20");
- more.onclick=()=>{holdersExpanded=!holdersExpanded;ranks()};
+ more.replaceChildren(el("span",undefined,"oldIcon "+(holdersExpanded?"rankArrowUp":"rankArrowDown")),el("span",holdersExpanded?(lang==="ru"?"Свернуть до топ 10":"Show top 10"):(lang==="ru"?"Показать топ 20":"Show top 20")));
+ more.onclick=()=>{const collapsing=holdersExpanded;holdersExpanded=!holdersExpanded;ranks();if(collapsing)more.scrollIntoView({block:"nearest",behavior:"instant"})};
  if(!data.length)$("rank").append(el("p",(source&&!(snapshot.errors||[]).includes(isHolder||isService?"holders":"trades"))?t("none"):t("no"),"empty"));
 }
 
@@ -1038,13 +1038,19 @@ function poolCard(pool,section) {
  card.append(actions);
  return card;
 }
-function normalizeVenue(dex){const v=String(dex).toLowerCase();return v.includes("ston.fi")?"STON.fi":v.includes("dedust")?"DeDust":v.includes("tonco")?"TONCO":v.includes("moon")?"Moon.cx":dex;}
+function normalizeVenue(dex){const v=String(dex).toLowerCase();return v.replace(/[^a-z]/g,"")==="swapcoffee"?"Swap.coffee":v.includes("ston.fi")?"STON.fi":v.includes("dedust")?"DeDust":v.includes("tonco")?"TONCO":v.includes("moon")?"Moon.cx":dex;}
+const configuredPools=[{"address": "EQB3028an_-hZR8PZRuP0PfuLPXryViTKidokEUMXOOeV2X7", "token": "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c", "symbol": "TON", "dex": "STON.fi", "source": "Configured verified pool", "liquidityUsd": null}, {"address": "EQA0W7-GPMCMri3OUab-lA0sUjll4soqT5_iqr6wSsuzAR6a", "token": "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c", "symbol": "TON", "dex": "DeDust", "source": "Configured verified pool", "liquidityUsd": null}];
 function renderPools() {
  const section=snapshot.pools||{},ru=lang==="ru",container=$("discoveredPools");
+ const seen=new Set((section.rows||[]).map(p=>rawLookupAddress(p.address)));
+ const available=[...(section.rows||[]),...configuredPools.filter(p=>!seen.has(rawLookupAddress(p.address)))];
  const open=new Set(Array.from(container.querySelectorAll("details[open]"),d=>d.dataset.venue));
  const groups=[];
- for(const [venue,brand] of Object.entries(venueBrands)){
-   const rows=(section.rows||[]).filter(p=>normalizeVenue(p.dex)===venue && rawLookupAddress(p.address))
+ const venues={...venueBrands};
+ for(const pool of (section.rows||[])){const name=normalizeVenue(pool.dex);if(!(name in venues))venues[name]=null;}
+ for(const [venue,brand] of Object.entries(venues)){
+   const unique=[...new Map(available.map(p=>[rawLookupAddress(p.address),p])).values()];
+   const rows=unique.filter(p=>normalizeVenue(p.dex)===venue && rawLookupAddress(p.address))
      .map(p=>({...p,liquidityUsd:typeof p.liquidityUsd==="string"&&p.liquidityUsd.trim()!==""&&Number.isFinite(Number(p.liquidityUsd))?Number(p.liquidityUsd):p.liquidityUsd}));
    rows.sort((a,b)=>poolOrder(a)-poolOrder(b)||(b.liquidityUsd||0)-(a.liquidityUsd||0)||a.address.localeCompare(b.address));
    const details=el("details",undefined,"venue");
@@ -1064,35 +1070,31 @@ function renderPools() {
  container.replaceChildren(...groups);
 }
 function renderSupply(){
-  const frozen=snapshot.vesting?.reserved;
-  const principal=snapshot.staking?.principal;
-  const locked=Number(frozen)>0, staked=Number(principal)>0, available=locked||staked;
- $("frozenTotal").parentElement.hidden=!locked;
- $("stakingTotal").parentElement.hidden=!staked;
- const label=locked&&staked?t("supplyTitle"):locked?(lang==="ru"?"Заморозка":"Locks"):(lang==="ru"?"Стейкинг":"Staking");
- document.querySelector("#supply h2").textContent=label;
- document.querySelector('#nav a[href="#supply"]').textContent=label;
-  $("supply").hidden=!available;
-  document.querySelector('#nav a[href="#supply"]').hidden=!available;
-  if(!available)return;
-  const estimate=marketCapSeries(snapshot,30*day,60,"USD");
-  const supply=Number(snapshot.holders?.totalSupply);
-  const latest=estimate.latest;
-  const valid=Number.isFinite(estimate.latestCap)&&estimate.latestCap>0
-    &&Number.isFinite(supply)&&supply>0
-    &&latest?.time && snapshot.trades?.asOf-latest.time<=2*day;
-  const price=valid?estimate.latestCap/supply:null;
-  for(const [amount,totalId,usdId] of [
-    [frozen,"frozenTotal","frozenUsd"],[principal,"stakingTotal","stakingUsd"]]){
-    const units=Number(amount);
-    $(totalId).textContent=amount==null?"—":format(units)+" EVAA";
-    const usd=price!=null&&Number.isFinite(units)&&units>=0?units*price:null;
-    const proof=totalId==="frozenTotal"?snapshot.vesting:snapshot.staking;
-    const release=proof?.nextUnlock;
-    $(usdId).textContent=[usd===null?"":"≈ $"+format(usd)+" USD",proof?.source,stamp(proof?.proofAsOf||proof?.asOf),
-      release?(lang==="ru"?"Разблокировка ":"Unlock ")+stamp(release):""].filter(Boolean).join(" · ");
-    $(usdId).title=t("supplyUsdHint");
-  }
+ const ru=lang==="ru", frozen=snapshot.vesting, staking=snapshot.staking;
+ const locked=Number(frozen?.reserved)>0, staked=Number(staking?.principal)>0;
+ const section=$("supply"), nav=document.querySelector('#nav a[href="#supply"]');
+ section.hidden=nav.hidden=!(locked||staked);
+ if(section.hidden)return;
+ const heading=locked&&staked?t("supplyTitle"):locked?(ru?"Заморозка":"Locks"):(ru?"Стейкинг":"Staking");
+ section.querySelector("h2").textContent=nav.textContent=heading;
+ const model=marketCapSeries(snapshot,30*day,60,"USD"), total=Number(snapshot.holders?.totalSupply);
+ const price=model.latestCap>0&&total>0&&Date.now()/1000-(model.latest?.time||0)<=7200?model.latestCap/total:null;
+ const grid=section.querySelector(".supplyGrid");grid.classList.toggle("singleSupply",locked!==staked);
+ const cards=[];
+ for(const [proof,amount,label] of [[frozen,frozen?.reserved,ru?"Заморозка":"Locks"],[staking,staking?.principal,ru?"Стейкинг":"Staking"]]){
+  if(!(Number(amount)>0))continue;
+  const card=el("article",undefined,"supplyCard");if(locked&&staked)card.append(el("h3",label));
+  const sources=Object.entries(proof.sources||{}).filter(([_,x])=>Number(x.principal)>0);
+  const names=sources.length?sources.map(([name])=>name):[proof.source||""];
+  if(names.length===1){const line=el("div",undefined,"supplySource");const name=names[0];const brand=/jvault/i.test(name)?"jvault":/raffles/i.test(name)?"tonraffles":null;if(brand)line.append(brandMarkNode(brand));line.append(el("span",name));card.append(line);}
+  const amountLine=el("div",undefined,"supplyAmount");amountLine.append(brandMarkNode("project"),el("strong",format(amount)+" EVAA"));card.append(amountLine);
+  if(price!==null){const line=el("div",undefined,"supplyValue");const dollar=el("span","$","usdGlyph");dollar.setAttribute("aria-hidden","true");line.append(dollar,el("span","≈ "+format(Number(amount)*price,2)+" USD"));card.append(line);}
+  else card.append(el("small",ru?"Оценка: нет данных":"Valuation unavailable"));
+  for(const [name,source] of sources.length>1?sources:[]){const line=el("div",undefined,"supplySource");line.append(brandMarkNode(/jvault/i.test(name)?"jvault":"tonraffles"),el("span",name+" · "+format(source.principal)+" EVAA · "+stamp(source.asOf)));card.append(line);}
+  const key=proof===frozen?"vesting":"staking";card.append(el("small",(snapshot.errors||[]).includes(key)?(ru?"Последние известные данные: ":"Last known data: ")+stamp(proof.proofAsOf||proof.asOf):(ru?"Проверено: ":"Checked: ")+stamp(proof.proofAsOf||proof.asOf),"supplyDate"));
+  if(proof.nextUnlock)card.append(el("small",(ru?"Разблокировка: ":"Unlock: ")+stamp(proof.nextUnlock)));cards.push(card);
+ }
+ grid.replaceChildren(...cards);
 }
 function renderChartControls(){
  $("currency").setAttribute("aria-label",lang==="ru"?"Валюта капитализации":"Market cap currency");
@@ -1104,10 +1106,44 @@ function renderChartControls(){
  });
  select("periods",t("periodNames"),period,i=>{period=i;renderChartControls();chart();if(snapshot.offlinePreview&&snapshot.trades?.since>snapshot.trades.asOf-ranges[i])refresh({full:true})});
 }
+function renderBurnSummary(){
+ const ru=lang==="ru", seen=new Set(), sums={burns:0n,zeroBurns:0n}, counts={burns:0,zeroBurns:0};
+ for(const key of ["burns","zeroBurns"]){
+  for(const row of snapshot[key]?.rows||[]){
+   if(!row.tx||seen.has(row.tx))continue;
+   const value=String(row.tokenAmount??"");
+   if(!/^\d+(?:\.\d{1,9})?$/.test(value))continue;
+   seen.add(row.tx);sums[key]+=tokenUnits(value);counts[key]++;
+  }
+ }
+ const complete=key=>!!snapshot[key] && (snapshot[key].complete===true || snapshot[key].since===1)
+   && !(snapshot.errors||[]).includes(key) && Date.now()/1000-(snapshot[key].asOf||0)<=86400;
+ const formatUnits=n=>{
+  const base=n/1000000000n, fraction=String(n%1000000000n).padStart(9,"0").replace(/0+$/,"");
+  return base.toLocaleString(lang)+(fraction? (ru?",":".")+fraction:"");
+ };
+ $("burnTitle").textContent=$("burnNav").textContent=ru?"Сожжено":"Burned";
+ const total=sums.burns+sums.zeroBurns;
+ $("burnSummary").replaceChildren(...[
+  [ru?"Сожжено контрактом":"Burned via contract",sums.burns,complete("burns"),counts.burns],
+  [ru?"На нулевой адрес":"Sent to zero address",sums.zeroBurns,complete("zeroBurns"),counts.zeroBurns],
+  [ru?"Итого сожжено":"Total burned",total,complete("burns")&&complete("zeroBurns"),seen.size]
+ ].map(([label,amount,full,count])=>{
+  const line=el("div",undefined,"burnLine"), value=el("span",undefined,"burnValue");
+  const text=!count&&!full?(ru?"Нет данных":"No data"):
+   (!full?(ru?"Не менее ":"At least "):"")+formatUnits(amount)+" EVAA";
+  value.append(brandMarkNode("project"),el("strong",text));line.append(el("span",label,"burnLabel"),value);return line;
+ }));
+ const model=marketCapSeries(snapshot,2*day,60,"USD"), supply=Number(snapshot.holders?.totalSupply);
+ const price=total>0n&&supply>0&&model.latestCap>0&&Date.now()/1000-(model.latest?.time||0)<=7200?model.latestCap/supply:null;
+ const proofs=["burns","zeroBurns"].filter(k=>snapshot[k]).map(k=>(k==="burns"?(ru?"Контракт: ":"Contract: "):(ru?"Нулевой адрес: ":"Zero address: "))+stamp(snapshot[k].asOf));
+ $("burnValuation").textContent=proofs.join(" · ")+(price===null?"":" · ≈ "+format(Number(total)/1e9*price,2)+" USD");
+}
+
 function render(){
  for(const node of document.querySelectorAll('[data-t="navMarket"],[data-t="price"],[data-t="wallets"],[data-t="summary"],[data-t="activity"],[data-t="navLiquidity"],[data-t="links"],[data-t="supplyTitle"],[data-t="navSupply"],#badgeFilterToggle,#copy,#syncStatus,#refreshData,#pools-title,.tradeActions [data-t="projectChannel"]'))node.classList.add("withOldIcon");
  document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(n=>n.textContent=t(n.dataset.t));for(const l of ["ru","en"]){$(l).classList.toggle("on",l===lang);$(l).setAttribute("aria-pressed",l===lang);$(l).onclick=()=>{lang=l;try{localStorage.setItem("observatory-evaa-4a31f8d7fdaf-lang",l)}catch{}render()}}
- renderChartControls();$("badgeFilterSearch").placeholder=t("filterSearchPlaceholder");$("copy").textContent=t("copy");$("contract").href="https://gram.org/jetton/"+MASTER;$("contractAddress").textContent=MASTER;updateBurnTotals();chart();stats();list();ranks();renderLookup();renderSupply();renderPools();decorateBrandLinks();renderSyncStatus()}
+ renderChartControls();$("badgeFilterSearch").placeholder=t("filterSearchPlaceholder");$("copy").textContent=t("copy");$("contract").href="https://gram.org/jetton/"+MASTER;$("contractAddress").textContent=MASTER;updateBurnTotals();chart();stats();list();ranks();renderLookup();renderSupply();renderBurnSummary();renderPools();decorateBrandLinks();renderSyncStatus()}
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(MASTER);$("copy").textContent=t("copied")}catch{window.prompt(t("copy"),MASTER)}};
 $("walletSearchForm").onsubmit=findWallet;
 $("largeTrades").onchange=$("minTradeSize").oninput=()=>{expanded=false;list()};
@@ -1162,6 +1198,7 @@ const refresh=createSnapshotLoader({
     list();ranks();renderLookup();
   }
   if(any("vesting","staking","holders","trades","rates","methodology"))renderSupply();
+  if(any("burns","zeroBurns","trades","holders","rates","errors"))renderBurnSummary();
   if(any("pools")){renderPools();decorateBrandLinks();}
 
  },

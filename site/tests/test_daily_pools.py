@@ -5,6 +5,12 @@ import pools
 
 
 class DailyPoolsTests(unittest.TestCase):
+    def setUp(self):
+        for name, value in [('swap_catalog', {'groups': [{'total_count': 0, 'pools': []}], 'top': []}), ('by_address', ([], []))]:
+            mock = patch.object(pools, name, return_value=value)
+            mock.start()
+            self.addCleanup(mock.stop)
+
     def test_failed_venue_keeps_previous_quantity_and_date(self):
         address = 'EQB3028an_-hZR8PZRuP0PfuLPXryViTKidokEUMXOOeV2X7'
         previous = {'asOf': 100, 'rows': [{'address': address, 'token': pools.NATIVE,
