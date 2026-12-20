@@ -44,6 +44,8 @@ with sync_playwright() as p:
         assert page.locator('#rank .rankingRow').count()==10
         page.locator('#holdersMore').click()
         assert page.locator('#rank .rankingRow').count()==20
+        arrow=page.locator('#holdersMore .oldIcon')
+        assert 'data:image/' in arrow.evaluate('(n)=>getComputedStyle(n).backgroundImage')
         page.locator('#holdersMore').click()
         assert page.locator('#rank .rankingRow').count()==10
         assert page.locator('#burnSummary .burnLine').count()==3
@@ -73,6 +75,8 @@ with sync_playwright() as p:
         assert page.locator('#supply .supplyCard').count()==1
         assert page.locator('#supply .singleSupply').count()==1
         assert page.locator('#supply .supplySource').is_visible()
+        assert page.locator('#supply .supplySource .flagFace').count()==1
+        assert 'data:image/' in page.locator('#supply .supplySource .flagFace').evaluate('(n)=>getComputedStyle(n).backgroundImage')
         assert page.locator('#supply .supplyDate').is_visible()
         invalid=page.locator('a[href]').evaluate_all("ns=>ns.map(n=>n.getAttribute('href')).filter(h=>h&&!/^(https?:|tg:|ton:|tonkeeper:|tc:|#|mailto:)/.test(h))")
         assert not invalid,invalid
