@@ -52,3 +52,8 @@ python3 verify.py
 Обновление запускается workflow `update-evaa.yml` вручную
 или через существующий внешний планировщик с доступом к репозиторию.
 Наличие workflow само по себе не подтверждает регистрацию в планировщике.
+
+
+## Observatory V2 completion · 20 December 2026
+
+The active project is under `site/`. See [release details and data limitations](site/docs/V2-20261220.md). The publication bundle exports its verified HTML and snapshots to the repository root.

@@ -35,3 +35,8 @@ Foundation version: 1.3.0. Holders show 10, expandable to top 20.
 Run `python3 build.py` for an atomic bundle and `build/report.json` size report.
 No external fonts, scripts or images are needed to render the saved page. Fresh data checks and manual wallet lookups require network access.
 Cloudflare dispatch registration and GitHub repository access remain separate deployment steps. No credentials go into HTML.
+
+
+## V2 completion, 20 December 2026
+
+See [release details and data limitations](docs/V2-20261220.md) and the [canonical change specification](docs/TON-observatories-changes.md). Run `python3 qa/v2_acceptance.py` after building for mobile/desktop and offline acceptance.
