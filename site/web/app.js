@@ -890,7 +890,7 @@ function brandMarkNode(kind){
  const icon=el("span",undefined,"brandGlyph brand-"+kind);
  icon.setAttribute("aria-hidden","true");
  // Only approved and locally embedded brand graphics may replace placeholders.
- if(["project","dedust","ston","tonco","dyor","telegram","ton","usdt","dexscreener","fragment","tonviewer"].includes(kind)){
+ if(["project","dedust","ston","tonco","dyor","telegram","ton","usdt","dexscreener","fragment","tonviewer","jvault","tonraffles","getgems","x"].includes(kind)){
    icon.classList.add("hasMotionFlag");
    const face=el("span",undefined,"flagFace");
    face.style.setProperty("--flag",kind==="project"?"var(--project-flag)":"var(--flag-"+kind+")");icon.append(face);
