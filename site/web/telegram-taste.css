@@ -862,3 +862,5 @@ html[lang="ru"] .customBadgeDescription [lang="en"] {display:none!important}
 @media(max-width:520px){#supply .supplyGrid{grid-template-columns:1fr}}
 
 #holdersMore[hidden]{display:none!important}#holdersMore{margin:16px auto 0;min-height:44px}
+
+#holdersMore{color:#d7f1ff}
