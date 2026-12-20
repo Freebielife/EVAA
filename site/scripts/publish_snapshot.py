@@ -34,6 +34,9 @@ def publish(root: Path, branch: str = "main", retries: int = 3) -> None:
     from scripts.publication_bundle import export_bundle
     export_bundle(root)
 
+    archive = root / "data/legacy-unverified-dedust.json"
+    if archive.exists():
+        command(root, "git", "add", "--", "data/legacy-unverified-dedust.json")
     client = root / "data/client-snapshot.json"
     if client.exists():
         command(root, "git", "add", "--", "data/client-snapshot.json")

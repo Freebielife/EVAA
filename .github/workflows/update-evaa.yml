@@ -40,6 +40,12 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_*.py'
           node --check web/app.js
           node --test tests/*.test.cjs
+      - name: Publish tested layout before slow external sources
+        working-directory: site
+        run: |
+          python3 build.py
+          python3 verify.py
+          python3 scripts/publish_snapshot.py
       - name: Collect on-chain data
         id: collect
         continue-on-error: true
